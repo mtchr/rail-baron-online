@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>{{ game.name }}</h1>
+    <p>Turn {{ turn_number }} · {{ active_player.user.username }} is up</p>
+    <p>Your station: {{ current_player.station_code|default:"Unassigned" }}</p>
+
+    {% if roll %}
+    <p>{{ active_player.user.username }} rolled <strong>{{ roll }}</strong>.</p>
+    {% endif %}
+
+    {% if can_end_turn %}
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="turn" value="{{ turn_number }}">
+        {% if roll %}
+        <button type="submit" name="action" value="end">End turn</button>
+        {% else %}
+        <button type="submit" name="action" value="roll">Roll</button>
+        {% endif %}
+    </form>
+    {% endif %}
+
+    <h2>Recap</h2>
+    <ul>
+    {% for entry in recap %}
+        <li>
+            Turn {{ entry.number }}: {{ entry.player }} ended their turn{% if entry.roll %} after rolling {{ entry.roll }}{% endif %}.
+        </li>
+    {% empty %}
+        <li>No completed turns yet.</li>
+    {% endfor %}
+    </ul>
+</body>
+</html>
